@@ -368,7 +368,7 @@ const JD_FACTS = {
   }
 
   function validateInput(field) {
-    if (!field) return true;
+    if (!field || field.type === 'hidden') return true;
     const val = (field.value || '').trim();
     const isRequired = field.hasAttribute('required');
 
@@ -746,7 +746,7 @@ const JD_FACTS = {
     form.addEventListener('focusin', handleFirstInteraction, { passive: true });
     form.addEventListener('input', handleFirstInteraction, { passive: true });
 
-    const allFormInputs = form.querySelectorAll('input, select, textarea');
+    const allFormInputs = form.querySelectorAll('input:not([type="hidden"]), select, textarea');
     allFormInputs.forEach(function (input) {
       const debouncedClearOrValidate = debounce(function (el) {
         if (el.classList.contains('is-error')) {
@@ -838,15 +838,11 @@ const JD_FACTS = {
         return;
       }
 
-      // Validação em ordem visual
+      // Validação em ordem visual (apenas campos visíveis obrigatórios)
       const fieldsToValidate = [
         nomeField,
         phoneField,
         tipoCamaraField,
-        armazenarField,
-        larguraField,
-        comprimentoField,
-        alturaField,
         cidadeField,
         ufField
       ];
@@ -861,11 +857,11 @@ const JD_FACTS = {
         }
       });
 
-      // Recupera dados preenchidos
+      // Recupera dados preenchidos (campos ocultos mantidos para o payload de 28 chaves)
       const nomeVal = (nomeField ? nomeField.value : '').trim();
       const whatsappVal = (phoneField ? phoneField.value : '').trim();
       const tipoCamaraVal = (tipoCamaraField ? tipoCamaraField.value : '').trim();
-      const armazenarVal = (armazenarField ? armazenarField.value : '').trim();
+      const armazenarVal = (armazenarField && armazenarField.value.trim() !== '') ? armazenarField.value.trim() : 'Não informado';
       const largVal = (larguraField && larguraField.value.trim() !== '') ? larguraField.value.trim() : '';
       const compVal = (comprimentoField && comprimentoField.value.trim() !== '') ? comprimentoField.value.trim() : '';
       const altVal = (alturaField && alturaField.value.trim() !== '') ? alturaField.value.trim() : '';
@@ -890,11 +886,6 @@ const JD_FACTS = {
       if (!tipoCamaraVal) {
         setFieldError(tipoCamaraField, true, 'Selecione uma opção.');
         if (!firstInvalid) firstInvalid = tipoCamaraField;
-        hardLockFailed = true;
-      }
-      if (!armazenarVal) {
-        setFieldError(armazenarField, true, 'Selecione o produto.');
-        if (!firstInvalid) firstInvalid = armazenarField;
         hardLockFailed = true;
       }
       if (!cidadeVal || cidadeVal.length < 2) {
@@ -1193,7 +1184,6 @@ const JD_FACTS = {
           const requiredIds = [
             'lp-field-whatsapp',
             'lp-field-tipo_camara',
-            'lp-field-armazenar',
             'lp-field-cidade',
             'lp-field-uf'
           ];
